@@ -1,0 +1,39 @@
+name: Briefing Bourse Web
+
+on:
+  schedule:
+    # 08:00 UTC = 09:00 heure d'hiver (Paris)
+    - cron: '0 8 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install yfinance requests google-genai feedparser
+
+      - name: Generate report and notify
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          PAGES_URL: "https://<TON_USER>.github.io/<TON_DEPOT>/"
+        run: python briefing_pro.py
+
+      - name: Commit updated HTML report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/
+          git diff --staged --quiet || git commit -m "Update briefing $(date +%Y-%m-%d)"
+          git push
