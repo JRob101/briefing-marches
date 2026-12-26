@@ -195,12 +195,16 @@ def send_ntfy_link():
 
     page_url = os.environ["PAGES_URL"].strip()
     today = datetime.now().strftime("%d/%m/%Y")
+
+    message = f"Le rapport marchés & Top 15 du {today} est en ligne :\n{page_url}"
+
     requests.post(
         f"https://ntfy.sh/{topic}",
-        data=f"Le rapport marchés & Top 15 du {today} est en ligne. Touche pour ouvrir.".encode("utf-8"),
+        data=message.encode("utf-8"),
         headers={
             "Title": "Briefing Bourse 9h prêt",
             "Click": page_url,
+            "Actions": f"view, Ouvrir le rapport, {page_url}",
             "Tags": "newspaper",
         },
         timeout=15,
