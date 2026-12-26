@@ -27,7 +27,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          PAGES_URL: "https://<TON_USER>.github.io/<TON_DEPOT>/"
+          PAGES_URL: "https://JRob101.github.io/briefing-marches/"
         run: python briefing_pro.py
 
       - name: Commit updated HTML report
