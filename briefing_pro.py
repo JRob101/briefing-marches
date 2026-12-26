@@ -187,11 +187,16 @@ def build_html_page(body_html):
         f.write(full_html)
 
 def send_ntfy_link():
-    topic = os.environ["NTFY_TOPIC"]
-    page_url = os.environ["PAGES_URL"]  # ex: [https://JRob101.github.io/mon-briefing/](https://JRob101.github.io/mon-briefing/)
+    topic = os.environ["NTFY_TOPIC"].strip()
+    for prefix in ("https://ntfy.sh/", "http://ntfy.sh/"):
+        if topic.startswith(prefix):
+            topic = topic[len(prefix):]
+    topic = topic.strip("/")
+
+    page_url = os.environ["PAGES_URL"].strip()
     today = datetime.now().strftime("%d/%m/%Y")
     requests.post(
-        f"[https://ntfy.sh/](https://ntfy.sh/){topic}",
+        f"https://ntfy.sh/{topic}",
         data=f"Le rapport marchés & Top 15 du {today} est en ligne. Touche pour ouvrir.".encode("utf-8"),
         headers={
             "Title": "Briefing Bourse 9h prêt",
